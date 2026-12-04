@@ -1,0 +1,577 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Consumo API | GG-Arena{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" data-bs-theme="dark">
+
+    <h1 class="fw-bold text-white mb-2">
+        <i class="bi bi-code-slash text-danger me-2"></i>
+        Panel de API REST
+    </h1>
+
+    <p class="text-secondary">
+        Gestión de torneos y categorías mediante Django REST Framework.
+    </p>
+
+    <!-- AUTENTICACIÓN JWT -->
+    <div class="card bg-dark text-white border-secondary mb-4">
+        <div class="card-body">
+
+            <h5><i class="bi bi-shield-lock me-2"></i>Autenticación JWT</h5>
+
+            <label for="token" class="form-label">
+                Access Token
+            </label>
+
+            <textarea id="token"
+                      class="form-control bg-dark text-white border-secondary"
+                      rows="3"
+                      placeholder="Pega aquí tu access token JWT"></textarea>
+
+            <small class="text-secondary">
+                Si ingresas un token, se enviará en el encabezado Authorization.
+            </small>
+
+            <button class="btn btn-outline-secondary btn-sm mt-2"
+                    onclick="document.getElementById('token').value = ''">
+                Limpiar token
+            </button>
+
+        </div>
+    </div>
+
+    <!-- SELECCIONAR ENTIDAD -->
+    <div class="mb-4">
+        <label for="entidad" class="form-label text-white">Entidad a gestionar</label>
+
+        <select id="entidad"
+                class="form-select bg-dark text-white border-secondary"
+                onchange="cambiarEntidad()">
+            <option value="torneos">Torneos</option>
+            <option value="categorias">Categorías</option>
+        </select>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- FORMULARIO -->
+        <div class="col-lg-4">
+
+            <div class="card bg-dark text-white border-secondary">
+                <div class="card-body">
+
+                    <h5 id="tituloFormulario" class="mb-3">
+                        Crear registro
+                    </h5>
+
+                    <form id="formulario">
+
+                        <input type="hidden" id="registroId">
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre</label>
+                            <input id="nombre"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="slug" class="form-label">Identificador (slug)</label>
+                            <input id="slug"
+                                   class="form-control"
+                                   placeholder="Opcional">
+                        </div>
+
+                        <!-- CAMPOS PARA TORNEOS -->
+                        <div id="camposTorneo">
+
+                            <div class="mb-3">
+                                <label for="categoria" class="form-label">Categoría</label>
+                                <select id="categoria"
+                                        class="form-select"></select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="organizador" class="form-label">Organizador</label>
+                                <input id="organizador" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="reglas" class="form-label">Reglas</label>
+                                <textarea id="reglas"
+                                          class="form-control"
+                                          rows="3"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="costo" class="form-label">Costo de inscripción</label>
+                                <input type="number"
+                                       id="costo"
+                                       min="0"
+                                       step="1"
+                                       class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="cupos" class="form-label">Cupos máximos</label>
+                                <input type="number"
+                                       id="cupos"
+                                       min="0"
+                                       step="1"
+                                       class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="estado" class="form-label">Estado</label>
+                                <select id="estado" class="form-select">
+                                    <option value="abierto">Abierto</option>
+                                    <option value="en_curso">En curso</option>
+                                    <option value="finalizado">Finalizado</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <!-- CAMPOS PARA CATEGORÍAS -->
+                        <div id="camposCategoria" class="d-none">
+
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label">Descripción</label>
+                                <textarea id="descripcion"
+                                          class="form-control"
+                                          rows="4"></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="activo"
+                                   checked>
+
+                            <label class="form-check-label" for="activo">
+                                Registro activo
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                                id="botonGuardar"
+                                class="btn btn-danger w-100">
+                            Crear (POST)
+                        </button>
+
+                        <button type="button"
+                                onclick="limpiarFormulario()"
+                                class="btn btn-outline-light w-100 mt-2">
+                            Cancelar / Limpiar
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTADO DE REGISTROS -->
+        <div class="col-lg-8">
+
+            <div class="card bg-dark text-white border-secondary">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Registros disponibles</h5>
+
+                    <button class="btn btn-success btn-sm"
+                            onclick="consultar()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Consultar (GET)
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Información</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaDatos"></tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- RESPUESTA DE LA API -->
+            <div class="card bg-dark border-secondary text-white mt-4">
+
+                <div class="card-header">
+                    <i class="bi bi-terminal me-2"></i>
+                    Respuesta de la API
+                </div>
+
+                <div class="card-body">
+
+                    <div id="estadoHTTP" role="status" class="mb-3 text-secondary">
+                        Esperando solicitud...
+                    </div>
+
+                    <pre id="respuesta"
+                         class="bg-black text-success p-3 rounded"
+                         style="max-height: 400px; overflow: auto;">Sin datos</pre>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const $ = id => document.getElementById(id);
+
+    function entidadActual() {
+        return $('entidad').value;
+    }
+
+    const rutas = {
+        torneos: "{% url 'api_torneo_list' %}",
+        categorias: "{% url 'api_categoria_list' %}",
+    };
+
+    function urlAPI(id = null) {
+        const lista = rutas[entidadActual()];
+        return id === null ? lista : lista + id + '/';
+    }
+
+    // Función reutilizable para todas las peticiones HTTP
+
+    async function peticion(url, metodo = 'GET', datos = null, mostrar = true) {
+
+        const headers = {
+            'Accept': 'application/json'
+        };
+
+        const token = $('token').value.trim()
+            .replace(/^Bearer\s+/i, '');
+
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const opciones = {
+            method: metodo,
+            headers: headers
+        };
+
+        if (datos !== null) {
+            headers['Content-Type'] = 'application/json';
+            opciones.body = JSON.stringify(datos);
+        }
+
+        const respuesta = await fetch(url, opciones);
+
+        const texto = await respuesta.text();
+
+        let contenido = null;
+
+        if (texto) {
+            try {
+                contenido = JSON.parse(texto);
+            } catch {
+                contenido = texto;
+            }
+        }
+
+        if (mostrar || !respuesta.ok) {
+            $('estadoHTTP').textContent =
+                `${metodo} ${url} — HTTP ${respuesta.status}`;
+
+            $('estadoHTTP').className =
+                respuesta.ok ? 'text-success mb-3' : 'text-danger mb-3';
+
+            $('respuesta').textContent =
+                contenido === null ? 'Operación completada sin contenido.'
+                    : JSON.stringify(contenido, null, 2);
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        return contenido;
+    }
+
+    let solicitudEnCurso = false;
+
+    async function ejecutar(operacion) {
+        if (solicitudEnCurso) return;
+        solicitudEnCurso = true;
+        $('entidad').disabled = true;
+        $('botonGuardar').disabled = true;
+        try {
+            await operacion();
+        } catch (error) {
+            mostrarError(error);
+        } finally {
+            solicitudEnCurso = false;
+            $('entidad').disabled = false;
+            $('botonGuardar').disabled = false;
+        }
+    }
+
+    function mostrarError(error) {
+        if (error.message.startsWith('Error HTTP ')) return;
+        $('estadoHTTP').className = 'text-danger mb-3';
+        $('estadoHTTP').textContent = 'No se pudo completar la solicitud.';
+        $('respuesta').textContent = error.message;
+    }
+
+    // Cargar categorías para el selector
+
+    async function cargarCategorias() {
+
+        const categorias = await peticion(rutas.categorias, 'GET', null, false);
+
+        const selector = $('categoria');
+        const anterior = selector.value;
+        selector.replaceChildren(new Option('Selecciona una categoría', ''));
+        categorias.forEach(categoria => {
+
+            const opcion = document.createElement('option');
+
+            opcion.value = categoria.id;
+            opcion.textContent = categoria.nombre;
+
+            selector.appendChild(opcion);
+        });
+        if (categorias.some(categoria => String(categoria.id) === anterior)) {
+            selector.value = anterior;
+        }
+    }
+
+    // GET: consultar todos los registros
+
+    function consultar() {
+        return ejecutar(async () => {
+            if (entidadActual() === 'torneos') {
+                await cargarCategorias();
+            }
+            await cargarDatos();
+        });
+    }
+
+    async function cargarDatos(mostrar = true) {
+
+
+        const registros = await peticion(urlAPI(), 'GET', null, mostrar);
+
+        const tabla = $('tablaDatos');
+
+        tabla.replaceChildren();
+
+        registros.forEach(registro => {
+
+            const fila = document.createElement('tr');
+
+            const informacion = entidadActual() === 'torneos'
+                ? `${registro.precio_formateado || registro.costo_inscripcion} | ${registro.estado}`
+                : registro.descripcion;
+
+            [
+                registro.id,
+                registro.nombre,
+                informacion
+            ].forEach(valor => {
+
+                const celda = document.createElement('td');
+
+                celda.textContent = valor;
+
+                fila.appendChild(celda);
+
+            });
+
+            const acciones = document.createElement('td');
+
+            const editar = document.createElement('button');
+            editar.className = 'btn btn-outline-warning btn-sm me-2';
+            editar.textContent = 'Editar';
+            editar.onclick = () => editarRegistro(registro.id);
+
+            const eliminar = document.createElement('button');
+            eliminar.className = 'btn btn-outline-danger btn-sm';
+            eliminar.textContent = 'Eliminar';
+            eliminar.onclick = () => eliminarRegistro(registro.id);
+
+            acciones.append(editar, eliminar);
+
+            fila.appendChild(acciones);
+
+            tabla.appendChild(fila);
+
+        });
+
+        if (registros.length === 0) {
+            const fila = tabla.insertRow();
+            const celda = fila.insertCell();
+            celda.colSpan = 4;
+            celda.textContent = 'No hay registros disponibles.';
+        }
+
+    }
+
+    // Preparar datos para POST y PUT
+
+    function obtenerDatos() {
+
+        const datos = {
+            nombre: $('nombre').value.trim(),
+            slug: $('slug').value.trim(),
+            activo: $('activo').checked
+        };
+
+        if (entidadActual() === 'torneos') {
+
+            datos.categoria = Number($('categoria').value);
+            datos.organizador = $('organizador').value.trim();
+            datos.reglas = $('reglas').value.trim();
+            datos.costo_inscripcion = $('costo').value;
+            datos.cupos_maximos = Number($('cupos').value);
+            datos.estado = $('estado').value;
+
+        } else {
+
+            datos.descripcion = $('descripcion').value.trim();
+
+        }
+
+        return datos;
+    }
+
+    // POST y PUT: guardar registros
+
+    $('formulario').addEventListener('submit', async event => {
+
+        event.preventDefault();
+
+        const id = $('registroId').value;
+
+        await ejecutar(async () => {
+
+            await peticion(
+                urlAPI(id || null),
+                id ? 'PUT' : 'POST',
+                obtenerDatos()
+            );
+
+            limpiarFormulario();
+            await cargarDatos(false);
+
+        });
+
+    });
+
+    // GET individual: cargar registro para editar
+
+    async function editarRegistro(id) {
+
+        await ejecutar(async () => {
+
+            const registro = await peticion(urlAPI(id));
+
+            $('registroId').value = registro.id;
+            $('nombre').value = registro.nombre;
+            $('slug').value = registro.slug;
+            $('activo').checked = registro.activo;
+
+            if (entidadActual() === 'torneos') {
+
+                $('categoria').value = registro.categoria;
+                $('organizador').value = registro.organizador;
+                $('reglas').value = registro.reglas;
+                $('costo').value = registro.costo_inscripcion;
+                $('cupos').value = registro.cupos_maximos;
+                $('estado').value = registro.estado;
+
+            } else {
+
+                $('descripcion').value = registro.descripcion;
+
+            }
+
+            $('tituloFormulario').textContent = `Editar registro #${id}`;
+            $('botonGuardar').textContent = 'Actualizar (PUT)';
+
+        });
+    }
+
+    // DELETE: eliminar un registro
+
+    async function eliminarRegistro(id) {
+        if (solicitudEnCurso) return;
+
+        if (!confirm(`¿Eliminar el registro #${id}?`)) {
+            return;
+        }
+
+        await ejecutar(async () => {
+
+            await peticion(urlAPI(id), 'DELETE');
+
+            limpiarFormulario();
+            await cargarDatos(false);
+
+        });
+    }
+
+    function limpiarFormulario() {
+
+        $('formulario').reset();
+        $('registroId').value = '';
+
+        $('tituloFormulario').textContent = 'Crear registro';
+        $('botonGuardar').textContent = 'Crear (POST)';
+    }
+
+    async function cambiarEntidad() {
+
+        limpiarFormulario();
+
+        const torneo = entidadActual() === 'torneos';
+
+        $('camposTorneo').classList.toggle('d-none', !torneo);
+        $('camposCategoria').classList.toggle('d-none', torneo);
+
+        [
+            'categoria',
+            'organizador',
+            'reglas',
+            'costo',
+            'cupos'
+        ].forEach(id => {
+            $(id).required = torneo;
+        });
+
+        $('descripcion').required = !torneo;
+
+        $('tablaDatos').replaceChildren();
+        await consultar();
+    }
+
+    cambiarEntidad();
+
+</script>
+
+{% endblock %}
