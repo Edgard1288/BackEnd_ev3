@@ -56,16 +56,6 @@ Solo para desarrollo local. Si ya existe el usuario, el comando no modifica su c
 Un jugador puede registrarse desde la interfaz, ingresando RUT, teléfono y rol institucional.
 La gestión de categorías está en /torneos/gestion/categorias/ y el Admin en /admin/.
 
-## Bitácora de prompts de Inteligencia Artificial
-
-Casos de la sesión de corrección (03/12/2026); los prompts se resumen a partir de las observaciones entregadas a la IA.
-
-| Caso | Prompt resumido | Resultado y revisión |
-| --- | --- | --- |
-| 1 | Incorporar .env.example y corregir las exclusiones de Git. | Plantilla de entorno, configuración y reglas para caché, SQLite y media. |
-| 2 | Implementar ModelAdmin, validaciones clean y CRUD de CategoriaJuego fuera del Admin. | Formularios, rutas protegidas, plantillas, baja lógica y administración personalizada. |
-| 3 | Crear Perfil con RUT, teléfono y rol institucional y completar README. | Modelo, migración, formulario de registro, visualización de perfil y documentación de instalación. |
-
 ## Verificación
 
 Ejecuta `python manage.py check` y `python manage.py test` desde el entorno instalado.
