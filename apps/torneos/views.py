@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import TorneoEventoForm
+from .forms import TorneoEventoForm, CategoriaJuegoForm
 from .models import CategoriaJuego, Inscripcion, TorneoEvento
 
 
@@ -131,3 +131,44 @@ def eliminar(request, id):
         messages.success(request, f"Torneo '{nombre}' eliminado.")
         return redirect('torneos:gestion')
     return render(request, 'torneos/torneo_confirmar_eliminar.html', {'torneo': torneo})
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='torneos:lista')
+def categorias(request):
+    return render(request, 'torneos/categorias.html', {'categorias': CategoriaJuego.objects.all()})
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='torneos:lista')
+def categoria_crear(request):
+    form = CategoriaJuegoForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Categoría creada.')
+        return redirect('torneos:categorias')
+    return render(request, 'torneos/categoria_form.html', {'form': form, 'titulo_accion': 'Crear categoría'})
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='torneos:lista')
+def categoria_editar(request, id):
+    categoria = get_object_or_404(CategoriaJuego, pk=id)
+    form = CategoriaJuegoForm(request.POST if request.method == 'POST' else None, instance=categoria)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Categoría actualizada.')
+        return redirect('torneos:categorias')
+    return render(request, 'torneos/categoria_form.html', {'form': form, 'titulo_accion': 'Editar categoría'})
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='torneos:lista')
+def categoria_eliminar(request, id):
+    categoria = get_object_or_404(CategoriaJuego, pk=id)
+    if request.method == 'POST':
+        categoria.activo = False
+        categoria.save(update_fields=['activo'])
+        messages.success(request, 'Categoría desactivada.')
+        return redirect('torneos:categorias')
+    return render(request, 'torneos/categoria_confirmar_eliminar.html', {'categoria': categoria})

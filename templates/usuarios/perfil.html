@@ -14,6 +14,9 @@
                 </div>
             </div>
             <ul class="list-group list-group-flush bg-dark">
+                <li class="list-group-item bg-dark text-white">RUT: {{ perfil.rut|default:"No especificado" }}</li>
+                <li class="list-group-item bg-dark text-white">Teléfono: {{ perfil.telefono|default:"No especificado" }}</li>
+                <li class="list-group-item bg-dark text-white">Rol institucional: {{ perfil.get_rol_institucional_display }}</li>
                 <li class="list-group-item bg-dark text-white border-secondary"><strong>Nombre:</strong> {{ usuario.get_full_name|default:"No especificado" }}</li>
                 <li class="list-group-item bg-dark text-white border-secondary"><strong>Rol:</strong> {% if usuario.is_staff %}<span class="badge bg-warning text-dark">Administrador / Staff</span>{% else %}<span class="badge bg-info text-dark">Jugador / Competidor</span>{% endif %}</li>
                 <li class="list-group-item bg-dark text-white border-secondary"><strong>Fecha Registro:</strong> {{ usuario.date_joined|date:"d/m/Y" }}</li>

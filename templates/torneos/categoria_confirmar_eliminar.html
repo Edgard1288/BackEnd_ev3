@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card bg-dark text-white p-4"><h1>Desactivar categoría</h1>
+<p>¿Desactivar {{ categoria.nombre }}? Se conservarán los torneos asociados.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Confirmar baja lógica</button>
+<a class="btn btn-outline-light" href="{% url 'torneos:categorias' %}">Cancelar</a></form></div>
+{% endblock %}

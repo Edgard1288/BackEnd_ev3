@@ -3,7 +3,9 @@ venv/
 ENV/
 env/
 
-pycache/
+__pycache__/
+*.sqlite3
+media/
 *.py[cod]
 *$py.class
 

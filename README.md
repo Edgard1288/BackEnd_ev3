@@ -12,26 +12,60 @@
 
 ---
 
-## Arquitectura Modular del Proyecto
-
-El proyecto sigue el patrón MTV (Model - Template - View) de Django organizado de forma limpia en el directorio contenedor apps/:
+## Arquitectura modular (MTV)
 
 ```text
-tienda_esports/
-├── .env
-├── .env.example
-├── .gitignore
-├── requirements.txt
-├── manage.py
-├── config/                  # Configuración central del proyecto (settings.py, urls.py)
-├── apps/
-│   ├── core/                # Portada principal y vista institucional (Quiénes Somos)
-│   ├── usuarios/            # Autenticación, registro, perfiles y control de acceso
-│   ├── torneos/             # Capa de datos ORM (CategoriaJuego, TorneoEvento), CRUD y Admin
-│   └── pases/               # Sesión HTTP (request.session), cotizador y Context Processor
-└── templates/               # Plantillas HTML5 procesadas por DTL y Bootstrap 5
-    ├── base.html
-    ├── core/
-    ├── usuarios/
-    ├── torneos/
-    └── pases/
+BackEnd_ev3/
+  .env.example
+  .gitignore
+  requirements.txt
+  manage.py
+  config/             # settings y URLs
+  apps/
+    core/
+    usuarios/         # autenticación y perfiles
+    torneos/          # categorías, torneos y CRUD
+    pedidos/          # carrito y comprobantes
+    catalogo/         # módulo heredado
+  templates/
+    core/
+    usuarios/
+    torneos/
+    pedidos/
+    pases/
+```
+
+## Instalación local (Windows PowerShell)
+
+1. Abre una terminal en la raíz del proyecto.
+2. Crea el entorno virtual: `python -m venv .venv`.
+3. Instala dependencias: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+4. Copia la configuración: `Copy-Item .env.example .env`. Cambia la clave secreta para cualquier entorno no local.
+5. Aplica migraciones: `.\.venv\Scripts\python.exe manage.py migrate`.
+6. Carga datos de demostración: `.\.venv\Scripts\python.exe manage.py poblar_datos`.
+7. Inicia Django: `.\.venv\Scripts\python.exe manage.py runserver`.
+8. Abre http://127.0.0.1:8000/ y entra a la gestión con la cuenta de prueba.
+
+## Credenciales de prueba
+
+En una base nueva, el comando de población crea el administrador local:
+- Usuario: `admin`
+- Contraseña: `admin`
+
+Solo para desarrollo local. Si ya existe el usuario, el comando no modifica su contraseña.
+Un jugador puede registrarse desde la interfaz, ingresando RUT, teléfono y rol institucional.
+La gestión de categorías está en /torneos/gestion/categorias/ y el Admin en /admin/.
+
+## Bitácora de prompts de Inteligencia Artificial
+
+Casos de la sesión de corrección (03/12/2026); los prompts se resumen a partir de las observaciones entregadas a la IA.
+
+| Caso | Prompt resumido | Resultado y revisión |
+| --- | --- | --- |
+| 1 | Incorporar .env.example y corregir las exclusiones de Git. | Plantilla de entorno, configuración y reglas para caché, SQLite y media. |
+| 2 | Implementar ModelAdmin, validaciones clean y CRUD de CategoriaJuego fuera del Admin. | Formularios, rutas protegidas, plantillas, baja lógica y administración personalizada. |
+| 3 | Crear Perfil con RUT, teléfono y rol institucional y completar README. | Modelo, migración, formulario de registro, visualización de perfil y documentación de instalación. |
+
+## Verificación
+
+Ejecuta `python manage.py check` y `python manage.py test` desde el entorno instalado.

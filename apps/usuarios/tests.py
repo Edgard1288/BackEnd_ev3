@@ -9,6 +9,9 @@ class RegistroUsuarioTests(TestCase):
             'first_name': 'Jose',
             'last_name': 'Garcia',
             'email': 'jose@example.com',
+            'rut': '12.345.678-5',
+            'telefono': '+56912345678',
+            'rol_institucional': 'estudiante',
             'password1': 'Fuerte-2026-clave!',
             'password2': 'Fuerte-2026-clave!',
         })
@@ -35,6 +38,9 @@ class RegistroUsuarioTests(TestCase):
             'first_name': 'Jose',
             'last_name': 'Garcia',
             'email': 'jose@example.com',
+            'rut': '12.345.678-5',
+            'telefono': '+56912345678',
+            'rol_institucional': 'estudiante',
             'password1': '123',
             'password2': '123',
         })
@@ -60,6 +66,9 @@ class RegistroUsuarioTests(TestCase):
             'first_name': '',
             'last_name': 'Garcia',
             'email': 'jose@example.com',
+            'rut': '12.345.678-5',
+            'telefono': '+56912345678',
+            'rol_institucional': 'estudiante',
             'password1': 'Fuerte-2026-clave!',
             'password2': 'Fuerte-2026-clave!',
         })
@@ -77,6 +86,9 @@ class RegistroUsuarioTests(TestCase):
             'first_name': 'Jose',
             'last_name': 'Garcia',
             'email': 'jose@example.com',
+            'rut': '12.345.678-5',
+            'telefono': '+56912345678',
+            'rol_institucional': 'estudiante',
             'password1': 'Fuerte-2026-clave!',
             'password2': '',
         })

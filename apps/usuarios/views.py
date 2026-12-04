@@ -3,6 +3,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .forms import RegistroForm, LoginForm
+from .models import Perfil
 
 
 def registro_usuario(request):
@@ -42,6 +43,7 @@ def logout_usuario(request):
 
 @login_required
 def perfil_usuario(request):
+    perfil, _ = Perfil.objects.get_or_create(usuario=request.user)
     inscripciones = request.user.inscripciones_torneos.select_related(
         'torneo',
         'torneo__categoria',
@@ -49,6 +51,7 @@ def perfil_usuario(request):
     comprobantes = request.user.comprobantes_inscripcion.prefetch_related('detalles')
     return render(request, 'usuarios/perfil.html', {
         'usuario': request.user,
+        'perfil': perfil,
         'inscripciones': inscripciones,
         'comprobantes': comprobantes,
     })
